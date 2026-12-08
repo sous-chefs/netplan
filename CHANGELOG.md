@@ -2,6 +2,13 @@
 
 This file is used to list changes made in each version of the netplan cookbook.
 
+## [1.1.1](https://github.com/sous-chefs/netplan/compare/v1.1.0...v1.1.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ci:** grant PR title validation access ([461e95f](https://github.com/sous-chefs/netplan/commit/461e95f52f579c71be2d1aae64510e95f9927ea3))
+
 ## [1.1.0](https://github.com/sous-chefs/netplan/compare/v1.0.0...v1.1.0) (2026-06-30)
 
 
