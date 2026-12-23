@@ -16,6 +16,8 @@ Writes a Netplan `ethernets` fragment for one interface.
 | `filename` | String, nil | resource name plus `.yaml` | Filename under `config_dir`. |
 | `renderer` | String, nil | `nil` | Top-level Netplan renderer: `networkd` or `NetworkManager`. |
 | `dhcp4`, `dhcp6` | true, false, nil | `nil` | DHCP settings. |
+| `dhcp4_overrides`, `dhcp6_overrides` | Hash, nil | `nil` | DHCP options using Netplan keys such as `use-dns` and `route-metric`. |
+| `routing_policy` | Array, nil | `nil` | Ordered policy rules for `routing-policy`. |
 | `accept_ra` | true, false, nil | `nil` | Writes `accept-ra`. |
 | `optional` | true, false, nil | `nil` | Marks the interface optional. |
 | `addresses` | Array, nil | `nil` | Static addresses. |
@@ -36,6 +38,8 @@ netplan_ethernet 'eth0' do
   filename '20-eth0.yaml'
   renderer 'networkd'
   dhcp4 true
+  dhcp4_overrides 'use-dns': false, 'route-metric': 25
+  routing_policy [{ from: '192.0.2.0/24', table: 20, priority: 10 }]
   optional true
 end
 ```

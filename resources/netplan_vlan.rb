@@ -6,7 +6,7 @@ unified_mode true
 use '_partial/_config'
 use '_partial/_interface'
 
-property :id, Integer, required: [:create]
+property :id, Integer, callbacks: { 'must be between 0 and 4094' => proc { |tag| (0..4094).cover?(tag) } }, required: [:create]
 property :link, String, required: [:create]
 
 default_action :create

@@ -3,6 +3,9 @@
 property :renderer, [String, nil], equal_to: %w(networkd NetworkManager), default: nil
 property :dhcp4, [true, false, nil], default: nil
 property :dhcp6, [true, false, nil], default: nil
+property :dhcp4_overrides, [Hash, nil], default: nil
+property :dhcp6_overrides, [Hash, nil], default: nil
+property :routing_policy, [Array, nil], default: nil
 property :accept_ra, [true, false, nil], default: nil
 property :optional, [true, false, nil], default: nil
 property :addresses, [Array, nil], default: nil

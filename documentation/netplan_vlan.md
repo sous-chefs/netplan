@@ -13,7 +13,7 @@ Writes a Netplan `vlans` fragment.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | Integer | required for `:create` | VLAN ID. |
+| `id` | Integer | required for `:create` | VLAN ID between 0 and 4094 inclusive. |
 | `link` | String | required for `:create` | Parent link. |
 | `config` | Hash | `{}` | Additional per-VLAN Netplan keys. |
 
