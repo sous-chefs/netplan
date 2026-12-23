@@ -15,6 +15,7 @@ Writes a Netplan `ethernets` fragment for one interface.
 | --- | --- | --- | --- |
 | `filename` | String, nil | resource name plus `.yaml` | Filename under `config_dir`. |
 | `renderer` | String, nil | `nil` | Top-level Netplan renderer: `networkd` or `NetworkManager`. |
+| `interface_renderer` | String, nil | `nil` | Set `networkd` or `NetworkManager` on this device only, overriding the global renderer. |
 | `dhcp4`, `dhcp6` | true, false, nil | `nil` | DHCP settings. |
 | `dhcp4_overrides`, `dhcp6_overrides` | Hash, nil | `nil` | DHCP options using Netplan keys such as `use-dns` and `route-metric`. |
 | `routing_policy` | Array, nil | `nil` | Ordered policy rules for `routing-policy`. |

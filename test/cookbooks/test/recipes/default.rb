@@ -73,3 +73,29 @@ netplan_vlan 'chefvlan40' do
   link 'chefbond0'
   dhcp4 false
 end
+
+netplan_wifi 'chefwifi0' do
+  filename '60-chef-wifi.yml'
+  install_package false
+  interface_renderer 'NetworkManager'
+  dhcp4 true
+  access_points 'Guest' => {}
+end
+
+netplan_tunnel 'chefgre0' do
+  filename '70-chef-gre.yaml'
+  install_package false
+  tunnel_mode 'gre'
+  local '192.0.2.1'
+  remote '192.0.2.2'
+end
+
+netplan_tunnel 'chefvx0' do
+  filename '80-chef-vxlan.yaml'
+  install_package false
+  tunnel_mode 'vxlan'
+  id 42
+  link 'chefeth0'
+  remote '192.0.2.3'
+  port 4789
+end

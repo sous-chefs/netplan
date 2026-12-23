@@ -14,7 +14,7 @@ Writes a Netplan YAML fragment under `/etc/netplan`.
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `config` | Hash | required for `:create` | Netplan YAML content as a Ruby hash. Symbol keys are normalized to strings. |
-| `filename` | String, nil | resource name plus `.yaml` | Filename under `config_dir`. |
+| `filename` | String, nil | resource name plus `.yaml` | Filename under `config_dir`. A `.yml` suffix is normalised to `.yaml` for both create and delete. |
 | `config_dir` | String | `/etc/netplan` | Directory for managed YAML fragments. |
 | `owner` | String | `root` | File owner. |
 | `group` | String | `root` | File group. |
@@ -32,6 +32,16 @@ The check combines vendor, persistent and runtime YAML files. A custom
 `config_dir` overlays the persistent layer during validation. A failed check
 leaves the original fragment intact. Successful changes still regenerate the
 host configuration. Netplan only loads live fragments from its standard paths.
+
+Netplan recognises `.yaml` fragments. The cookbook uses that extension during
+staging and on disk. If the requested `.yml` file still exists, creation and
+deletion stop before touching either file. Review both names, back up and move
+the legacy `.yml` file outside the Netplan directory, then converge. If the
+`.yaml` file belongs to another resource, choose a distinct filename first.
+
+If host generation fails after a successful check, the next converge retries it
+from a marker in the Chef file cache even if the fragment is unchanged or already
+deleted. Apply waits for successful generation when validation is enabled.
 
 ## Applying changes
 

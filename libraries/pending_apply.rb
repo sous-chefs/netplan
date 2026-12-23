@@ -6,9 +6,10 @@ module NetplanCookbook
   class PendingApply
     attr_reader :marker
 
-    def initialize(cache, command, path = nil)
+    def initialize(cache, command, path = nil, phase: :apply)
       key = Digest::SHA256.hexdigest([command, path].join("\0"))
-      @marker = ::File.join(cache, "netplan-#{key}.pending")
+      prefix = phase == :generate ? 'netplan-generate' : 'netplan'
+      @marker = ::File.join(cache, "#{prefix}-#{key}.pending")
     end
 
     def pending?

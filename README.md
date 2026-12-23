@@ -2,13 +2,15 @@
 
 Provides custom resources to install Netplan and manage `/etc/netplan` YAML fragments on Debian and Ubuntu.
 
-Netplan is a declarative network configuration renderer. This cookbook writes and validates YAML configuration, but it does not apply live networking changes unless a resource explicitly sets `apply true`.
+Netplan is a declarative network configuration renderer. This cookbook writes and validates YAML configuration, but it does not apply live networking changes unless a resource explicitly sets `apply true` or `apply :deferred`.
 
 ## Resources
 
 * `netplan_install`
 * `netplan_config`
 * `netplan_ethernet`
+* [`netplan_wifi`](documentation/netplan_wifi.md)
+* [`netplan_tunnel`](documentation/netplan_tunnel.md)
 * `netplan_bridge`
 * `netplan_bond`
 * `netplan_vlan`
