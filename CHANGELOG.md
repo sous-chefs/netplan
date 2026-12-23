@@ -2,6 +2,16 @@
 
 This file is used to list changes made in each version of the netplan cookbook.
 
+## [1.2.0](https://github.com/sous-chefs/netplan/compare/v1.1.1...v1.2.0) (2026-12-23)
+
+
+### Features
+
+* manage VRFs and Ethernet Wake-on-LAN ([#54](https://github.com/sous-chefs/netplan/issues/54)) ([63b3d42](https://github.com/sous-chefs/netplan/commit/63b3d42dc321d70ccf914a198ce53383cf9dafad))
+* manage wireless interfaces and tunnels and retry Netplan generation ([#53](https://github.com/sous-chefs/netplan/issues/53)) ([3a68550](https://github.com/sous-chefs/netplan/commit/3a685502c7e39cf0c6526af8e2213e79db4c1ab4))
+* support DHCP overrides and policy routing with VLAN validation ([#50](https://github.com/sous-chefs/netplan/issues/50)) ([9a8108a](https://github.com/sous-chefs/netplan/commit/9a8108ab34ea7ead030628a2cfaafb5b9e089ae9))
+* validate staged Netplan changes and retry or defer apply ([#51](https://github.com/sous-chefs/netplan/issues/51)) ([5549627](https://github.com/sous-chefs/netplan/commit/5549627233de17466555f3d568056e89f1a96695))
+
 ## [1.1.1](https://github.com/sous-chefs/netplan/compare/v1.1.0...v1.1.1) (2026-12-21)
 
 
