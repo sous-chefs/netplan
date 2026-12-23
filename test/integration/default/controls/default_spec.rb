@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 managed_files = {
+  '/etc/netplan/85-chef-wake.yaml' => ['chefwake0:', 'wakeonlan: true'],
+  '/etc/netplan/90-chef-vrf.yaml' => ['vrfs:', 'chefvrf0:', 'table: 100', 'chefwake0'],
   '/etc/netplan/60-chef-wifi.yaml' => ['chefwifi0:', 'access-points:', 'Guest', 'renderer: NetworkManager'],
   '/etc/netplan/70-chef-gre.yaml' => ['chefgre0:', 'mode: gre'],
   '/etc/netplan/80-chef-vxlan.yaml' => ['chefvx0:', 'mode: vxlan', 'id: 42'],

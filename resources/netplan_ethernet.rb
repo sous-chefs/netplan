@@ -6,6 +6,8 @@ unified_mode true
 use '_partial/_config'
 use '_partial/_interface'
 
+property :wakeonlan, [true, false, nil], default: nil
+
 default_action :create
 
 action :create do
@@ -22,7 +24,7 @@ action :create do
     config netplan_document(
       'ethernets',
       new_resource.name,
-      common_interface_config(new_resource),
+      common_interface_config(new_resource).merge('wakeonlan' => new_resource.wakeonlan),
       new_resource.config,
       new_resource.renderer
     )

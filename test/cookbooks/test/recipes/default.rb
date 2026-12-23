@@ -99,3 +99,17 @@ netplan_tunnel 'chefvx0' do
   remote '192.0.2.3'
   port 4789
 end
+
+netplan_ethernet 'chefwake0' do
+  filename '85-chef-wake.yaml'
+  install_package false
+  match macaddress: '02:00:00:00:00:99'
+  wakeonlan true
+end
+
+netplan_vrf 'chefvrf0' do
+  filename '90-chef-vrf.yaml'
+  install_package false
+  table 100
+  interfaces ['chefwake0']
+end
