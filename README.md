@@ -8,7 +8,8 @@ Netplan is a declarative network configuration renderer. This cookbook writes an
 
 * `netplan_install`
 * `netplan_config`
-* `netplan_ethernet`
+* [`netplan_ethernet`](documentation/netplan_ethernet.md)
+* [`netplan_vrf`](documentation/netplan_vrf.md)
 * [`netplan_wifi`](documentation/netplan_wifi.md)
 * [`netplan_tunnel`](documentation/netplan_tunnel.md)
 * `netplan_bridge`

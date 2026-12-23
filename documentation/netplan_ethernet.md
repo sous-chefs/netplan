@@ -14,6 +14,7 @@ Writes a Netplan `ethernets` fragment for one interface.
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `filename` | String, nil | resource name plus `.yaml` | Filename under `config_dir`. |
+| `wakeonlan` | true, false, nil | `nil` | Enable or disable Wake-on-LAN. Omit to leave this setting unmanaged. Match the device by MAC address for reliable selection. |
 | `renderer` | String, nil | `nil` | Top-level Netplan renderer: `networkd` or `NetworkManager`. |
 | `interface_renderer` | String, nil | `nil` | Set `networkd` or `NetworkManager` on this device only, overriding the global renderer. |
 | `dhcp4`, `dhcp6` | true, false, nil | `nil` | DHCP settings. |
