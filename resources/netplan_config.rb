@@ -22,17 +22,15 @@ action :create do
     recursive true
   end
 
+  validate_candidate(netplan_yaml(new_resource.config)) if new_resource.validate_config
+
   execute "netplan generate for #{netplan_config_path}" do
     command 'netplan generate'
     action :nothing
     only_if { new_resource.validate_config }
   end
 
-  execute "netplan apply for #{netplan_config_path}" do
-    command new_resource.apply_command
-    action :nothing
-    only_if { new_resource.apply }
-  end
+  pending = pending_apply if new_resource.apply
 
   file netplan_config_path do
     content netplan_yaml(new_resource.config)
@@ -40,30 +38,76 @@ action :create do
     group new_resource.group
     mode new_resource.mode
     notifies :run, "execute[netplan generate for #{netplan_config_path}]", :immediately if new_resource.validate_config
-    notifies :run, "execute[netplan apply for #{netplan_config_path}]", :immediately if new_resource.apply
+    notifies :create, "file[#{pending.marker}]", :immediately if pending
   end
+
+  schedule_apply(pending) if pending
 end
 
 action :delete do
+  validate_candidate(nil) if new_resource.validate_config
+
   execute "netplan generate for #{netplan_config_path}" do
     command 'netplan generate'
     action :nothing
     only_if { new_resource.validate_config }
   end
 
-  execute "netplan apply for #{netplan_config_path}" do
-    command new_resource.apply_command
-    action :nothing
-    only_if { new_resource.apply }
-  end
+  pending = pending_apply if new_resource.apply
 
   file netplan_config_path do
     action :delete
     notifies :run, "execute[netplan generate for #{netplan_config_path}]", :immediately if new_resource.validate_config
-    notifies :run, "execute[netplan apply for #{netplan_config_path}]", :immediately if new_resource.apply
+    notifies :create, "file[#{pending.marker}]", :immediately if pending
   end
+
+  schedule_apply(pending) if pending
 end
 
 action_class do
   include NetplanCookbook::Helpers
+
+  def pending_apply
+    path = netplan_config_path unless new_resource.apply == :deferred
+    pending = NetplanCookbook::PendingApply.new(Chef::Config[:file_cache_path], new_resource.apply_command, path)
+    file pending.marker do
+      mode '0600'
+      content 'pending'
+      action :nothing
+    end
+    pending
+  end
+
+  def schedule_apply(pending)
+    command = new_resource.apply_command
+    if new_resource.apply == :deferred
+      # Register once in the parent run so nested resource collections
+      # cannot flush the apply between related fragments.
+      with_run_context :root do
+        edit_resource(:ruby_block, "deferred apply #{pending.marker}") do
+          block { pending.perform { shell_out!(command) } }
+          only_if { pending.pending? }
+          action :nothing
+          delayed_action :run
+        end
+      end
+    else
+      ruby_block "netplan apply for #{netplan_config_path}" do
+        block { pending.perform { shell_out!(command) } }
+        only_if { pending.pending? }
+      end
+    end
+  end
+
+  def validate_candidate(content)
+    path = netplan_config_path
+    ruby_block "validate candidate for #{path}" do
+      block do
+        NetplanCookbook::Validation.stage(path, content) do |root|
+          shell_out!('netplan', 'generate', '--root-dir', root)
+        end
+      end
+      only_if { (::File.exist?(path) ? ::File.read(path) : nil) != content }
+    end
+  end
 end
