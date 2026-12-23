@@ -8,7 +8,11 @@ describe 'netplan_ethernet' do
 
   recipe do
     netplan_ethernet 'eth0' do
-      dhcp4 false
+      dhcp4 true
+      dhcp6 true
+      dhcp4_overrides 'use-dns': false, 'route-metric': 25
+      dhcp6_overrides 'use-dns': false, 'route-metric': 25
+      routing_policy [{ from: '192.0.2.0/24', table: 20, priority: 10 }, { from: '192.0.3.0/24', table: 21, priority: 11 }]
       addresses ['192.0.2.10/24']
       routes [{ to: 'default', via: '192.0.2.1' }]
       nameservers(addresses: ['192.0.2.53'])
@@ -27,7 +31,11 @@ describe 'netplan_ethernet' do
           'version' => 2,
           'ethernets' => {
             'eth0' => {
-              'dhcp4' => false,
+              'dhcp4' => true,
+              'dhcp6' => true,
+              'dhcp4-overrides' => { 'use-dns' => false, 'route-metric' => 25 },
+              'dhcp6-overrides' => { 'use-dns' => false, 'route-metric' => 25 },
+              'routing-policy' => [{ 'from' => '192.0.2.0/24', 'table' => 20, 'priority' => 10 }, { 'from' => '192.0.3.0/24', 'table' => 21, 'priority' => 11 }],
               'addresses' => ['192.0.2.10/24'],
               'routes' => [{ 'to' => 'default', 'via' => '192.0.2.1' }],
               'nameservers' => { 'addresses' => ['192.0.2.53'] },
@@ -136,5 +144,25 @@ describe 'netplan_vlan' do
         },
       }
     )
+  end
+end
+
+[-1, 0, 4094, 4095].each do |tag|
+  describe "netplan_vlan ID #{tag}" do
+    step_into :netplan_vlan
+    recipe do
+      netplan_vlan 'tagged' do
+        id tag
+        link 'eth0'
+      end
+    end
+
+    if (0..4094).cover?(tag)
+      it { is_expected.to create_netplan_config('tagged') }
+    else
+      it 'rejects invalid IDs before writing' do
+        expect { chef_run }.to raise_error(Chef::Exceptions::ValidationFailed, /4094/)
+      end
+    end
   end
 end

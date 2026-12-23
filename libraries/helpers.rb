@@ -7,6 +7,9 @@ module NetplanCookbook
     COMMON_INTERFACE_CONFIG = {
       'dhcp4' => :dhcp4,
       'dhcp6' => :dhcp6,
+      'dhcp4-overrides' => :dhcp4_overrides,
+      'dhcp6-overrides' => :dhcp6_overrides,
+      'routing-policy' => :routing_policy,
       'accept-ra' => :accept_ra,
       'optional' => :optional,
       'addresses' => :addresses,
