@@ -21,8 +21,29 @@ Writes a Netplan YAML fragment under `/etc/netplan`.
 | `mode` | String | `0600` | File mode. |
 | `install_package` | true, false | `true` | Install `netplan.io` before writing the fragment. |
 | `validate_config` | true, false | `true` | Run `netplan generate` when the fragment changes. |
-| `apply` | true, false | `false` | Run `apply_command` when the fragment changes. |
-| `apply_command` | String | `netplan apply` | Command used when `apply true` is set. |
+| `apply` | true, false, :deferred | `false` | Apply immediately, skip live changes or batch changes at the end of the run. |
+| `apply_command` | String | `netplan apply` | Command used for immediate and deferred apply. |
+
+## Validation
+
+Before writing or removing a changed fragment, Chef checks the proposed
+configuration with `netplan generate --root-dir` in a private temporary directory.
+The check combines vendor, persistent and runtime YAML files. A custom
+`config_dir` overlays the persistent layer during validation. A failed check
+leaves the original fragment intact. Successful changes still regenerate the
+host configuration. Netplan only loads live fragments from its standard paths.
+
+## Applying changes
+
+Use `apply :deferred` on related resources to run one apply per distinct
+`apply_command` at the end of the Chef run. Declare dependencies before their
+consumers because validation still checks each fragment individually.
+
+An immediate apply records pending work per fragment and command in the Chef
+file cache. Deferred resources share one marker per command. After an apply
+failure, the next converge with the same settings retries even when the YAML
+is unchanged. A successful command removes the marker. Keep `apply false`
+when live network changes are undesirable.
 
 ## Examples
 

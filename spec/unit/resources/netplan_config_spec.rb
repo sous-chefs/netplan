@@ -51,9 +51,10 @@ describe 'netplan_config' do
     end
 
     it 'validates changed config without applying live networking by default' do
+      expect(chef_run).to run_ruby_block('validate candidate for /etc/netplan/10-static.yaml')
       expect(chef_run).to nothing_execute('netplan generate for /etc/netplan/10-static.yaml')
         .with(command: 'netplan generate')
-      expect(chef_run).to_not run_execute('netplan apply for /etc/netplan/10-static.yaml')
+      expect(chef_run).to_not run_ruby_block('netplan apply for /etc/netplan/10-static.yaml')
 
       file = chef_run.file('/etc/netplan/10-static.yaml')
       expect(file).to notify('execute[netplan generate for /etc/netplan/10-static.yaml]').to(:run).immediately
@@ -72,12 +73,32 @@ describe 'netplan_config' do
 
     it 'notifies apply after validation' do
       expect(chef_run).to create_file('/etc/netplan/50-lan.yaml')
-      expect(chef_run).to nothing_execute('netplan apply for /etc/netplan/50-lan.yaml')
-        .with(command: 'netplan apply')
+      marker = NetplanCookbook::PendingApply.new(Chef::Config[:file_cache_path], 'netplan apply', '/etc/netplan/50-lan.yaml').marker
 
       file = chef_run.file('/etc/netplan/50-lan.yaml')
       expect(file).to notify('execute[netplan generate for /etc/netplan/50-lan.yaml]').to(:run).immediately
-      expect(file).to notify('execute[netplan apply for /etc/netplan/50-lan.yaml]').to(:run).immediately
+      expect(file).to notify("file[#{marker}]").to(:create).immediately
+    end
+  end
+
+  context 'with deferred apply' do
+    recipe do
+      %w(ethernet bond vlan).each do |fragment|
+        netplan_config fragment do
+          apply :deferred
+          apply_command 'test-only'
+          config network: { version: 2 }
+        end
+      end
+    end
+
+    it 'queues a single apply for the shared command' do
+      chef_run
+      marker = NetplanCookbook::PendingApply.new(Chef::Config[:file_cache_path], 'test-only').marker
+      %w(ethernet bond vlan).each do |fragment|
+        expect(chef_run.file("/etc/netplan/#{fragment}.yaml")).to notify("file[#{marker}]").to(:create).immediately
+      end
+      expect(chef_run.resource_collection.select { |r| r.name == "deferred apply #{marker}" }.length).to eq(1)
     end
   end
 
@@ -88,6 +109,14 @@ describe 'netplan_config' do
       end
     end
 
+    before do
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:read).and_call_original
+      allow(File).to receive(:exist?).with('/etc/netplan/10-static.yaml').and_return(true)
+      allow(File).to receive(:read).with('/etc/netplan/10-static.yaml').and_return('old')
+    end
+
+    it { is_expected.to run_ruby_block('validate candidate for /etc/netplan/10-static.yaml') }
     it { is_expected.to delete_file('/etc/netplan/10-static.yaml') }
   end
 end
