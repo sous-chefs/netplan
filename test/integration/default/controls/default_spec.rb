@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 managed_files = {
+  '/etc/netplan/60-chef-wifi.yaml' => ['chefwifi0:', 'access-points:', 'Guest', 'renderer: NetworkManager'],
+  '/etc/netplan/70-chef-gre.yaml' => ['chefgre0:', 'mode: gre'],
+  '/etc/netplan/80-chef-vxlan.yaml' => ['chefvx0:', 'mode: vxlan', 'id: 42'],
   '/etc/netplan/10-chef-raw.yaml' => ['chefraw0:', 'dhcp4: false'],
   '/etc/netplan/20-chef-ethernet.yaml' => ['chefeth0:', 'dhcp4: true'],
   '/etc/netplan/30-chef-bridge.yaml' => ['chefbr0:', 'interfaces:'],

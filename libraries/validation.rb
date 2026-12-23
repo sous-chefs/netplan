@@ -25,7 +25,7 @@ module NetplanCookbook
         end
 
         if content
-          name = ::File.basename(path).sub(/\.yml\z/, '.yaml')
+          name = ::File.basename(path)
           ::File.write(::File.join(stage, layers.fetch(custom, 'etc'), 'netplan', name), content, perm: 0600)
         end
         yield stage

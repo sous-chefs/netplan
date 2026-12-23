@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 property :renderer, [String, nil], equal_to: %w(networkd NetworkManager), default: nil
+property :interface_renderer, [String, nil], equal_to: %w(networkd NetworkManager), default: nil
 property :dhcp4, [true, false, nil], default: nil
 property :dhcp6, [true, false, nil], default: nil
 property :dhcp4_overrides, [Hash, nil], default: nil

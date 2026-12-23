@@ -5,6 +5,7 @@ require 'yaml'
 module NetplanCookbook
   module Helpers
     COMMON_INTERFACE_CONFIG = {
+      'renderer' => :interface_renderer,
       'dhcp4' => :dhcp4,
       'dhcp6' => :dhcp6,
       'dhcp4-overrides' => :dhcp4_overrides,
@@ -28,7 +29,14 @@ module NetplanCookbook
     def netplan_filename
       filename = new_resource.filename || new_resource.name
 
-      filename.end_with?('.yaml', '.yml') ? filename : "#{filename}.yaml"
+      if filename.end_with?('.yml')
+        legacy = ::File.join(new_resource.config_dir, filename)
+        if ::File.exist?(legacy) || ::File.symlink?(legacy)
+          raise ArgumentError, "Review and move legacy #{legacy} before managing its .yaml counterpart"
+        end
+        return filename.sub(/\.yml\z/, '.yaml')
+      end
+      filename.end_with?('.yaml') ? filename : "#{filename}.yaml"
     end
 
     def netplan_yaml(config)
